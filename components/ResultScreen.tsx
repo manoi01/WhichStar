@@ -1,11 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, type Variants, type TargetAndTransition } from 'framer-motion';
+import { toPng } from 'html-to-image';
 import { StarType, Scores } from '@/lib/types';
 import { results } from '@/lib/results';
 import { playSound } from '@/lib/sounds';
 import { haptic } from '@/lib/haptics';
+import DownloadableResultCard from './DownloadableResultCard';
 
 interface Props {
   scores: Scores;
@@ -70,6 +72,9 @@ const tapSpring: TargetAndTransition = {
 
 export default function ResultScreen({ scores, resultType, onReplay }: Props) {
   const [shared, setShared] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const [downloadHint, setDownloadHint] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
   const result = results[resultType];
   const total = Object.values(scores).reduce((a, b) => a + b, 0);
 
@@ -91,6 +96,29 @@ export default function ResultScreen({ scores, resultType, onReplay }: Props) {
       }
     } catch {
       // user cancelled
+    }
+  };
+
+  const handleDownload = async () => {
+    if (!cardRef.current || downloading) return;
+    setDownloading(true);
+    haptic(15);
+    try {
+      const dataUrl = await toPng(cardRef.current, { pixelRatio: 2 });
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      if (isIOS) {
+        window.open(dataUrl, '_blank');
+        setDownloadHint(true);
+      } else {
+        const link = document.createElement('a');
+        link.download = `whichstar-${resultType}.png`;
+        link.href = dataUrl;
+        link.click();
+      }
+    } catch {
+      // canvas capture failed — nothing we can do, just stay silent
+    } finally {
+      setDownloading(false);
     }
   };
 
@@ -177,24 +205,47 @@ export default function ResultScreen({ scores, resultType, onReplay }: Props) {
       </motion.div>
 
       {/* Actions */}
-      <motion.div variants={revealItem} className="flex gap-3">
+      <motion.div variants={revealItem} className="space-y-3">
         <motion.button
           whileTap={tapSpring}
           onClick={handleShare}
-          className="flex-1 min-h-[44px] py-3 bg-white/10 border border-white/20 rounded-full text-white font-sans text-sm font-medium hover:bg-white/16 active:bg-white/22 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a1f]"
+          className="w-full min-h-[44px] py-3 bg-white/10 border border-white/20 rounded-full text-white font-sans text-sm font-medium hover:bg-white/16 active:bg-white/22 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a1f]"
           aria-label="แชร์ผลลัพธ์"
         >
           {shared ? '✅ คัดลอกแล้ว' : '✨ แชร์ผลลัพธ์'}
         </motion.button>
-        <motion.button
-          whileTap={tapSpring}
-          onClick={onReplay}
-          className="flex-1 min-h-[44px] py-3 bg-white/5 border border-white/12 rounded-full text-white/65 font-sans text-sm hover:bg-white/10 active:bg-white/14 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a1f]"
-          aria-label="เล่นอีกครั้ง"
-        >
-          🔄 เล่นอีกครั้ง
-        </motion.button>
+        <div className="flex gap-3">
+          <motion.button
+            whileTap={tapSpring}
+            onClick={handleDownload}
+            disabled={downloading}
+            className="flex-1 min-h-[44px] py-3 bg-white/5 border border-white/12 rounded-full text-white/65 font-sans text-sm hover:bg-white/10 active:bg-white/14 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a1f] disabled:opacity-50"
+            aria-label="ดาวน์โหลดรูปผลลัพธ์"
+          >
+            {downloading ? '⏳ กำลังสร้างรูป...' : '📥 ดาวน์โหลดรูป'}
+          </motion.button>
+          <motion.button
+            whileTap={tapSpring}
+            onClick={onReplay}
+            className="flex-1 min-h-[44px] py-3 bg-white/5 border border-white/12 rounded-full text-white/65 font-sans text-sm hover:bg-white/10 active:bg-white/14 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a1f]"
+            aria-label="เล่นอีกครั้ง"
+          >
+            🔄 เล่นอีกครั้ง
+          </motion.button>
+        </div>
+        {downloadHint && (
+          <p className="text-center font-sans text-xs text-white/40">
+            รูปเปิดในแท็บใหม่แล้ว — กดค้างที่รูปแล้วเลือก “บันทึกรูปภาพ” เพื่อบันทึกลงเครื่อง
+          </p>
+        )}
       </motion.div>
+
+      {/* Off-screen card captured for the download — kept out of the visible layout */}
+      <div className="fixed top-0 -left-[9999px] pointer-events-none" aria-hidden="true">
+        <div ref={cardRef}>
+          <DownloadableResultCard result={result} />
+        </div>
+      </div>
     </motion.div>
   );
 }
