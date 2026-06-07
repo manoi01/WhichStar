@@ -5,6 +5,7 @@ import { motion, type Variants, type TargetAndTransition } from 'framer-motion';
 import { toPng } from 'html-to-image';
 import { StarType, Scores } from '@/lib/types';
 import { results } from '@/lib/results';
+import { compatibility } from '@/lib/compatibility';
 import { playSound } from '@/lib/sounds';
 import { haptic } from '@/lib/haptics';
 import DownloadableResultCard from './DownloadableResultCard';
@@ -76,6 +77,7 @@ export default function ResultScreen({ scores, resultType, onReplay }: Props) {
   const [downloadHint, setDownloadHint] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
   const result = results[resultType];
+  const compat = compatibility[resultType];
   const total = Object.values(scores).reduce((a, b) => a + b, 0);
 
   useEffect(() => {
@@ -201,6 +203,41 @@ export default function ResultScreen({ scores, resultType, onReplay }: Props) {
               </div>
             );
           })}
+        </div>
+      </motion.div>
+
+      {/* Compatibility */}
+      <motion.div variants={revealItem} className="space-y-3 mb-8">
+        <p className="font-sans text-xs text-white/55 uppercase tracking-wider mb-1">
+          ดวงดาวที่เข้ากันได้
+        </p>
+        <div
+          className="p-4 rounded-xl border"
+          style={{
+            borderColor: `${STAR_COLORS[compat.best.type]}50`,
+            backgroundColor: `${STAR_COLORS[compat.best.type]}12`,
+          }}
+        >
+          <div className="flex items-center gap-2 mb-1.5">
+            <span className="text-xl" role="img" aria-label={STAR_LABELS[compat.best.type]}>
+              {STAR_ICONS[compat.best.type]}
+            </span>
+            <span className="font-sans text-sm font-semibold text-white">
+              เข้ากันดีกับ{STAR_LABELS[compat.best.type]}
+            </span>
+          </div>
+          <p className="font-sans text-sm text-white/75 leading-relaxed">{compat.best.reason}</p>
+        </div>
+        <div className="p-4 rounded-xl bg-white/5 border border-white/10">
+          <div className="flex items-center gap-2 mb-1.5">
+            <span className="text-xl" role="img" aria-label={STAR_LABELS[compat.challenge.type]}>
+              {STAR_ICONS[compat.challenge.type]}
+            </span>
+            <span className="font-sans text-sm font-semibold text-white/80">
+              ต้องปรับจูนกับ{STAR_LABELS[compat.challenge.type]}
+            </span>
+          </div>
+          <p className="font-sans text-sm text-white/65 leading-relaxed">{compat.challenge.reason}</p>
         </div>
       </motion.div>
 
