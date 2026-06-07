@@ -4,7 +4,9 @@ import { useState, useCallback } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { StarType, Scores } from '@/lib/types';
 import { questions } from '@/lib/questions';
+import { playSound } from '@/lib/sounds';
 import StarsBackground from '@/components/StarsBackground';
+import SoundToggle from '@/components/SoundToggle';
 import LandingScreen from '@/components/LandingScreen';
 import IntroScreen from '@/components/IntroScreen';
 import QuestionScreen from '@/components/QuestionScreen';
@@ -30,8 +32,14 @@ export default function Home() {
   }, []);
 
   const reset = useCallback(() => {
+    playSound('swoosh');
     setScores(INITIAL_SCORES);
     setStep(0);
+  }, []);
+
+  const goToStep = useCallback((next: number) => {
+    playSound('swoosh');
+    setStep(next);
   }, []);
 
   const getResultType = (s: Scores): StarType => {
@@ -44,10 +52,10 @@ export default function Home() {
 
   const renderScreen = () => {
     if (step === 0) {
-      return <LandingScreen key="landing" onStart={() => setStep(1)} />;
+      return <LandingScreen key="landing" onStart={() => goToStep(1)} />;
     }
     if (step === 1) {
-      return <IntroScreen key="intro" onAccept={() => setStep(2)} />;
+      return <IntroScreen key="intro" onAccept={() => goToStep(2)} />;
     }
     if (step >= 2 && step < STEP_CALCULATING) {
       const qIndex = step - 2;
@@ -63,7 +71,7 @@ export default function Home() {
     }
     if (step === STEP_CALCULATING) {
       return (
-        <CalculatingScreen key="calculating" onComplete={() => setStep(STEP_RESULT)} />
+        <CalculatingScreen key="calculating" onComplete={() => goToStep(STEP_RESULT)} />
       );
     }
     if (step === STEP_RESULT) {
@@ -86,6 +94,7 @@ export default function Home() {
     >
       <span className="sr-only">WhichStar</span>
       <StarsBackground />
+      <SoundToggle />
       <div
         className="relative z-10 min-h-screen flex justify-center"
         aria-live="polite"

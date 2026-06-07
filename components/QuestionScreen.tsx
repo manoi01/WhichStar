@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion';
 import { Question, StarType } from '@/lib/types';
+import { playSound } from '@/lib/sounds';
 import ProgressDots from './ProgressDots';
 
 interface Props {
@@ -46,7 +47,10 @@ export default function QuestionScreen({
           {question.choices.map((choice, i) => (
             <button
               key={i}
-              onClick={() => onAnswer(choice.type)}
+              onClick={() => {
+                playSound('tap');
+                onAnswer(choice.type);
+              }}
               className="w-full min-h-[56px] px-4 py-4 text-left bg-white/5 border border-white/12 rounded-2xl text-white/85 font-sans text-sm leading-relaxed hover:bg-white/10 hover:border-white/28 active:bg-white/14 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a1f]"
             >
               {choice.text}

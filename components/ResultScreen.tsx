@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { StarType, Scores } from '@/lib/types';
 import { results } from '@/lib/results';
+import { playSound } from '@/lib/sounds';
 
 interface Props {
   scores: Scores;
@@ -38,6 +39,10 @@ export default function ResultScreen({ scores, resultType, onReplay }: Props) {
   const [shared, setShared] = useState(false);
   const result = results[resultType];
   const total = Object.values(scores).reduce((a, b) => a + b, 0);
+
+  useEffect(() => {
+    playSound('chime');
+  }, []);
 
   const handleShare = async () => {
     const url = `${window.location.origin}/result/${resultType}`;

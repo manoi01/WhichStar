@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { startCalculatingLoop, stopCalculatingLoop } from '@/lib/sounds';
 
 interface Props {
   onComplete: () => void;
@@ -12,6 +13,11 @@ export default function CalculatingScreen({ onComplete }: Props) {
     const timer = setTimeout(onComplete, 2200);
     return () => clearTimeout(timer);
   }, [onComplete]);
+
+  useEffect(() => {
+    startCalculatingLoop();
+    return () => stopCalculatingLoop();
+  }, []);
 
   return (
     <motion.div
