@@ -2,8 +2,9 @@
 
 import { useState, useCallback } from 'react';
 import { AnimatePresence, MotionConfig } from 'framer-motion';
-import { StarType, Scores } from '@/lib/types';
+import { StarType, Scores, Question } from '@/lib/types';
 import { questions } from '@/lib/questions';
+import { getRandomQuestions } from '@/lib/quizEngine';
 import { playSound } from '@/lib/sounds';
 import StarsBackground from '@/components/StarsBackground';
 import SoundToggle from '@/components/SoundToggle';
@@ -25,6 +26,9 @@ const STEP_RESULT = STEP_CALCULATING + 1;
 export default function Home() {
   const [step, setStep] = useState(0);
   const [scores, setScores] = useState<Scores>(INITIAL_SCORES);
+  const [activeQuestions, setActiveQuestions] = useState<Question[]>(() =>
+    getRandomQuestions(questions, TOTAL_QUESTIONS)
+  );
 
   const handleAnswer = useCallback((type: StarType) => {
     setScores((prev) => ({ ...prev, [type]: prev[type] + 1 }));
@@ -34,6 +38,7 @@ export default function Home() {
   const reset = useCallback(() => {
     playSound('swoosh');
     setScores(INITIAL_SCORES);
+    setActiveQuestions(getRandomQuestions(questions, TOTAL_QUESTIONS));
     setStep(0);
   }, []);
 
@@ -62,7 +67,7 @@ export default function Home() {
       return (
         <QuestionScreen
           key={`question-${qIndex}`}
-          question={questions[qIndex]}
+          question={activeQuestions[qIndex]}
           questionIndex={qIndex}
           totalQuestions={TOTAL_QUESTIONS}
           onAnswer={handleAnswer}
