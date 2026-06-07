@@ -31,12 +31,13 @@ export default function LandingScreen({ onStart }: Props) {
         ค้นพบจุดแข็งที่ซ่อนอยู่ในตัวคุณ ผ่านการเดินทางข้ามจักรวาล
       </p>
 
-      <button
+      <motion.button
+        whileTap={{ scale: 0.96, transition: { type: 'spring', stiffness: 400, damping: 20 } }}
         onClick={onStart}
         className="min-h-[44px] px-8 py-3 bg-white/10 border border-white/25 rounded-full text-white font-sans font-medium text-base hover:bg-white/18 active:bg-white/25 transition-colors backdrop-blur-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a1f]"
       >
         เริ่มต้นการเดินทาง
-      </button>
+      </motion.button>
     </motion.div>
   );
 }

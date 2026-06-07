@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion';
 import { Question, StarType } from '@/lib/types';
 import { playSound } from '@/lib/sounds';
+import { haptic } from '@/lib/haptics';
 import ProgressDots from './ProgressDots';
 
 interface Props {
@@ -45,16 +46,21 @@ export default function QuestionScreen({
 
         <div className="space-y-3 mt-auto pb-8">
           {question.choices.map((choice, i) => (
-            <button
+            <motion.button
               key={i}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.15 + i * 0.08, type: 'spring', stiffness: 260, damping: 24 }}
+              whileTap={{ scale: 0.97, transition: { type: 'spring', stiffness: 400, damping: 20 } }}
               onClick={() => {
                 playSound('tap');
+                haptic(15);
                 onAnswer(choice.type);
               }}
               className="w-full min-h-[56px] px-4 py-4 text-left bg-white/5 border border-white/12 rounded-2xl text-white/85 font-sans text-sm leading-relaxed hover:bg-white/10 hover:border-white/28 active:bg-white/14 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a1f]"
             >
               {choice.text}
-            </button>
+            </motion.button>
           ))}
         </div>
       </div>

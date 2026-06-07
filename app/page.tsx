@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback } from 'react';
-import { AnimatePresence } from 'framer-motion';
+import { AnimatePresence, MotionConfig } from 'framer-motion';
 import { StarType, Scores } from '@/lib/types';
 import { questions } from '@/lib/questions';
 import { playSound } from '@/lib/sounds';
@@ -88,22 +88,24 @@ export default function Home() {
   };
 
   return (
-    <main
-      className="relative min-h-screen bg-cosmic overflow-hidden"
-      aria-label="WhichStar - แบบทดสอบบุคลิกภาพ"
-    >
-      <span className="sr-only">WhichStar</span>
-      <StarsBackground />
-      <SoundToggle />
-      <div
-        className="relative z-10 min-h-screen flex justify-center"
-        aria-live="polite"
-        aria-atomic="true"
+    <MotionConfig reducedMotion="user">
+      <main
+        className="relative min-h-screen bg-cosmic overflow-hidden"
+        aria-label="WhichStar - แบบทดสอบบุคลิกภาพ"
       >
-        <div className="w-full max-w-[480px]">
-          <AnimatePresence mode="wait">{renderScreen()}</AnimatePresence>
+        <span className="sr-only">WhichStar</span>
+        <StarsBackground />
+        <SoundToggle />
+        <div
+          className="relative z-10 min-h-screen flex justify-center"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          <div className="w-full max-w-[480px]">
+            <AnimatePresence mode="wait">{renderScreen()}</AnimatePresence>
+          </div>
         </div>
-      </div>
-    </main>
+      </main>
+    </MotionConfig>
   );
 }
