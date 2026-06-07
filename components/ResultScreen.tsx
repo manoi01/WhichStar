@@ -40,12 +40,13 @@ export default function ResultScreen({ scores, resultType, onReplay }: Props) {
   const total = Object.values(scores).reduce((a, b) => a + b, 0);
 
   const handleShare = async () => {
+    const url = `${window.location.origin}/result/${resultType}`;
     const text = `ฉันคือ ${result.name} — ${result.subtitle}!\nค้นพบดาวของคุณที่ WhichStar ⭐`;
     try {
       if (navigator.share) {
-        await navigator.share({ title: 'WhichStar - คุณคือดาวดวงไหน?', text });
+        await navigator.share({ title: 'WhichStar - คุณคือดาวดวงไหน?', text, url });
       } else {
-        await navigator.clipboard.writeText(text);
+        await navigator.clipboard.writeText(`${text}\n${url}`);
         setShared(true);
         setTimeout(() => setShared(false), 2000);
       }
