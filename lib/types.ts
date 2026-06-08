@@ -6,6 +6,9 @@ export interface Choice {
 }
 
 export interface Question {
+  id: string;
+  image: string;
+  imageAlt: string;
   title: string;
   scenario: string;
   choices: Choice[];
